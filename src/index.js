@@ -43,6 +43,10 @@ rl.on('line', async(data) => {
         await cat(args);
     } else if(operation==='add'){
         await add(args);
+    } else if(operation==='mkdir'){
+        await mkdir(args);
+    } else if(operation==='rn'){
+        await rn(args);
     }
     currentDir();
     rl.prompt();
@@ -117,3 +121,42 @@ const add = async (args) => {
         }
     }
 };
+
+const mkdir = async (args) => {
+    if(!args.length) {
+        console.log('Dirname not found');
+    } else {
+        const dirName = args.length===1 ? args[0] : args.join(' ');
+        const dirPath = path.join(process.cwd(), dirName);
+        try{
+            await fs.mkdir(dirPath);
+        } catch (err) {
+            console.log(err);
+            console.log('Dirname not create');
+        }
+    }
+};
+
+const rn = async(args) => {
+    if(args.length<2) {
+        console.err('Invalid input');
+    } else {
+        const pathToFile = path.join(process.cwd(), args[0]);
+        const newFileName = path.join(process.cwd(), args[1]);
+        try{
+            await fs.access(newFileName);
+            throw new Error();
+        } catch(err) {
+            if (err.code !== 'ENOENT') {
+                console.error('NewFileName is exists');
+                return;
+            }
+        }
+        try{
+            await fs.rename(pathToFile, newFileName);
+        } catch (err) {
+            console.log(err);
+            console.log('File not rename');
+        }
+    }
+}
