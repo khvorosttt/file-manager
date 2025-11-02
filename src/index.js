@@ -25,4 +25,9 @@ rl.on('line', (data) => {
     if(data==='.exit') {
         rl.close();
     }
+    currentDir();
 });
+
+const currentDir = () => {
+    console.log(`You are currently in ${process.cwd()}`);
+};
