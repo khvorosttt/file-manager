@@ -61,6 +61,8 @@ rl.on('line', async(data) => {
         console.error(OPERATION_FAILED_MSG);
     } finally {
         currentDir();
-        rl.prompt();
+        if (!rl.closed) {
+            rl.prompt();
+        }
     }
 });
