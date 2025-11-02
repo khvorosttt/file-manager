@@ -51,6 +51,8 @@ rl.on('line', async(data) => {
         await cp(args);
     } else if(operation==='mv'){
         await mv(args);
+    } else if(operation==='rm'){
+        await rm(args);
     }
     currentDir();
     rl.prompt();
@@ -201,6 +203,20 @@ const mv = async(args) => {
         } catch (err) {
             console.log(err);
             console.log('File not moving');
+        }
+    }
+}
+
+const rm = async(args) => {
+    if(!args.length) {
+        console.log('Filename not found');
+    } else {
+        const fileName = args.length===1 ? args[0] : args.join(' ');
+        try{
+            await fs.rm(fileName);
+        } catch (err) {
+            console.log(err);
+            console.log('File not delete');
         }
     }
 }
