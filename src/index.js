@@ -62,6 +62,8 @@ rl.on('line', async(data) => {
         await calculateHash(args);
     } else if(operation==='compress'){
         await compress(args);
+    } else if(operation==='decompress'){
+        await decompress(args);
     }
     currentDir();
     rl.prompt();
@@ -298,6 +300,22 @@ const compress = async (args) => {
         const ws = createWriteStream(pathToDestination);
         try {
             await pipeline(rs, createBrotliCompress(), ws);
+        } catch(err) {
+            console.error('Operation failed');
+        }
+    }
+};
+
+const decompress = async (args) => {
+     if(args.length<2) {
+        console.error('Invalid input');
+    } else {
+        const pathToFile=args[0];
+        const pathToDestination=args[1];
+        const rs = createReadStream(pathToFile);
+        const ws = createWriteStream(pathToDestination);
+        try {
+            await pipeline(rs, createBrotliDecompress(), ws);
         } catch(err) {
             console.error('Operation failed');
         }
