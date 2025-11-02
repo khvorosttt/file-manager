@@ -6,6 +6,7 @@ import { createReadStream, createWriteStream } from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { Transform } from 'node:stream';
+import { createBrotliCompress, createBrotliDecompress } from 'node:zlib';
 
 let username;
 
@@ -59,6 +60,8 @@ rl.on('line', async(data) => {
         osInfo(args);
     } else if(operation==='hash'){
         await calculateHash(args);
+    } else if(operation==='compress'){
+        await compress(args);
     }
     currentDir();
     rl.prompt();
@@ -151,7 +154,7 @@ const mkdir = async (args) => {
 
 const rn = async(args) => {
     if(args.length<2) {
-        console.err('Invalid input');
+        console.error('Invalid input');
     } else {
         const pathToFile = path.join(process.cwd(), args[0]);
         const newFileName = path.join(process.cwd(), args[1]);
@@ -175,7 +178,7 @@ const rn = async(args) => {
 
 const cp = async(args) => {
     if(args.length<2) {
-        console.err('Invalid input');
+        console.error('Invalid input');
     } else {
         const pathToFile = path.join(process.cwd(), args[0]);
         const copyFilePath = path.join(process.cwd(), args[1], args[0]);
@@ -190,7 +193,7 @@ const cp = async(args) => {
 
 const mv = async(args) => {
     if(args.length<2) {
-        console.err('Invalid input');
+        console.error('Invalid input');
     } else {
         const pathToFile = path.join(process.cwd(), args[0]);
         const newPathToFile = path.join(process.cwd(), args[1], args[0]);
@@ -229,7 +232,7 @@ const rm = async(args) => {
 
 const osInfo = (args) => {
     if(!args.length) {
-        console.err('Invalid input');
+        console.error('Invalid input');
     } else {
         const typeInfo = args[0].slice(2);
         switch(typeInfo) {
@@ -258,7 +261,7 @@ const cpusInfo = () => {
 
 const calculateHash = async (args) => {
     if(!args.length) {
-        console.err('Invalid input');
+        console.error('Invalid input');
     } else {
         const filePath = args.length===1 ? args[0] : args.join(' ');
         try{
@@ -282,5 +285,21 @@ const calculateHash = async (args) => {
             console.error('Operation failed');
         }
         
+    }
+};
+
+const compress = async (args) => {
+     if(args.length<2) {
+        console.error('Invalid input');
+    } else {
+        const pathToFile=args[0];
+        const pathToDestination=args[1];
+        const rs = createReadStream(pathToFile);
+        const ws = createWriteStream(pathToDestination);
+        try {
+            await pipeline(rs, createBrotliCompress(), ws);
+        } catch(err) {
+            console.error('Operation failed');
+        }
     }
 };
