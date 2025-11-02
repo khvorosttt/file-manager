@@ -49,6 +49,8 @@ rl.on('line', async(data) => {
         await rn(args);
     } else if(operation==='cp'){
         await cp(args);
+    } else if(operation==='mv'){
+        await mv(args);
     }
     currentDir();
     rl.prompt();
@@ -168,12 +170,37 @@ const cp = async(args) => {
         console.err('Invalid input');
     } else {
         const pathToFile = path.join(process.cwd(), args[0]);
-        const copyFilePath = path.join(process.cwd(), args[1]);
+        const copyFilePath = path.join(process.cwd(), args[1], args[0]);
         try{
             await pipeline(createReadStream(pathToFile), createWriteStream(copyFilePath));
         } catch (err) {
             console.log(err);
             console.log('File not copying');
+        }
+    }
+}
+
+const mv = async(args) => {
+    if(args.length<2) {
+        console.err('Invalid input');
+    } else {
+        const pathToFile = path.join(process.cwd(), args[0]);
+        const newPathToFile = path.join(process.cwd(), args[1], args[0]);
+        try{
+            await fs.access(newPathToFile);
+            throw new Error();
+        } catch(err) {
+            if (err.code !== 'ENOENT') {
+                console.error('File is exists');
+                return;
+            }
+        }
+        try{
+            await pipeline(createReadStream(pathToFile), createWriteStream(newPathToFile));
+            await fs.rm(pathToFile);
+        } catch (err) {
+            console.log(err);
+            console.log('File not moving');
         }
     }
 }
