@@ -1,4 +1,5 @@
 import readline from 'readline';
+import os from 'node:os';
 
 let username;
 
@@ -8,13 +9,15 @@ const greating = () => {
     const usernameValue = userString.slice(userString.indexOf('=')+1);
     username = usernameValue;
     console.log(`Welcome to the File Manager, ${username}!`);
+    process.chdir(os.homedir());
 }
 
 greating();
 
 const rl = readline.createInterface({
     input: process.stdin,
-    output: process.stdout
+    output: process.stdout,
+    prompt: '> '
 });
 
 rl.on('close', () => {
@@ -26,6 +29,7 @@ rl.on('line', (data) => {
         rl.close();
     }
     currentDir();
+    rl.prompt();
 });
 
 const currentDir = () => {
