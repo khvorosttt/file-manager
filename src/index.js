@@ -53,6 +53,8 @@ rl.on('line', async(data) => {
         await mv(args);
     } else if(operation==='rm'){
         await rm(args);
+    } else if(operation==='os'){
+        osInfo(args);
     }
     currentDir();
     rl.prompt();
@@ -219,4 +221,33 @@ const rm = async(args) => {
             console.log('File not delete');
         }
     }
+}
+
+const osInfo = (args) => {
+    if(!args.length) {
+        console.err('Invalid input');
+    } else {
+        const typeInfo = args[0].slice(2);
+        switch(typeInfo) {
+            case 'EOL': console.log(JSON.stringify(os.EOL)); break;
+            case 'cpus': cpusInfo(); break;
+            case 'homedir': console.log(os.homedir()); break;
+            case 'username': console.log(os.userInfo().username); break;
+            case 'architecture': console.log(os.arch());
+            default: console.error('Invalid input');
+        }
+    }
+}
+
+const cpusInfo = () => {
+    const cpus = os.cpus();
+    const result = [];
+    cpus.map((item) => {
+        result.push({
+            'Model': item.model,
+            'Clock rate (in GHz) ': (item.speed / 1000).toFixed(2),
+        })
+    });
+    console.log(`Amount of CPUS: ${cpus.length}`);
+    console.table(result);
 }
