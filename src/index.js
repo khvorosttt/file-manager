@@ -3,6 +3,7 @@ import os from 'node:os';
 import fs from 'fs/promises';
 import { pipeline } from 'node:stream/promises';
 import { createReadStream } from 'node:fs';
+import path from 'node:path';
 
 let username;
 
@@ -38,9 +39,10 @@ rl.on('line', async(data) => {
         await cd(args);
     } else if(operation === 'ls') {
         await ls();
-    } else {
+    } else if(operation==='cat') {
         await cat(args);
-        
+    } else if(operation==='add'){
+        await add(args);
     }
     currentDir();
     rl.prompt();
@@ -100,3 +102,18 @@ const cat = async(args) => {
         }
     }
 }
+
+const add = async (args) => {
+    if(!args.length) {
+        console.log('Filename not found');
+    } else {
+        const fileName = args.length===1 ? args[0] : args.join(' ');
+        const filePath = path.join(process.cwd(), fileName);
+        try{
+            await fs.writeFile(filePath, '');
+        } catch (err) {
+            console.log(err);
+            console.log('File not create');
+        }
+    }
+};
