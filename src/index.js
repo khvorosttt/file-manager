@@ -4,6 +4,8 @@ import fs from 'fs/promises';
 import { pipeline } from 'node:stream/promises';
 import { createReadStream, createWriteStream } from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { Transform } from 'node:stream';
 
 let username;
 
@@ -55,6 +57,8 @@ rl.on('line', async(data) => {
         await rm(args);
     } else if(operation==='os'){
         osInfo(args);
+    } else if(operation==='hash'){
+        await calculateHash(args);
     }
     currentDir();
     rl.prompt();
@@ -251,3 +255,32 @@ const cpusInfo = () => {
     console.log(`Amount of CPUS: ${cpus.length}`);
     console.table(result);
 }
+
+const calculateHash = async (args) => {
+    if(!args.length) {
+        console.err('Invalid input');
+    } else {
+        const filePath = args.length===1 ? args[0] : args.join(' ');
+        try{
+            const hash = createHash('sha256');
+            await pipeline(
+                createReadStream(filePath),
+                new Transform({
+                transform(chunk, _, callback) {
+                    hash.update(chunk.toString());
+                    callback();
+                },
+                flush(callback){
+                    this.push(hash.digest('hex') + '\n');
+                    callback();
+                }
+                }),
+                process.stdout,
+                {end: false}
+            );
+        } catch (err) {
+            console.error('Operation failed');
+        }
+        
+    }
+};
