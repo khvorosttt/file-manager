@@ -1,6 +1,8 @@
 import readline from 'readline';
 import os from 'node:os';
 import fs from 'fs/promises';
+import { pipeline } from 'node:stream/promises';
+import { createReadStream } from 'node:fs';
 
 let username;
 
@@ -25,22 +27,23 @@ rl.on('close', () => {
     console.log(`Thank you for using File Manager, ${username}, goodbye!`)
 });
 
-rl.on('line', (data) => {
+rl.on('line', async(data) => {
     const [operation, ...args] = data.split(' ');
     if(operation==='.exit') {
         rl.close();
-    }
-    else if(operation === 'up') {
+        return;
+    } else if(operation === 'up') {
         up();
-        currentDir();
-        rl.prompt();
     } else if(operation === 'cd') {
-        cd(args);
-        currentDir();
-        rl.prompt();
+        await cd(args);
+    } else if(operation === 'ls') {
+        await ls();
     } else {
-        ls();
+        await cat(args);
+        
     }
+    currentDir();
+    rl.prompt();
 });
 
 const currentDir = () => {
@@ -61,8 +64,6 @@ const cd = async (args) => {
             process.chdir(path);
         } catch (err) {
             console.log('Directory not found');
-            //console.log(err);
-            //throw new Error('Directory not found');
         }
     }
 };
@@ -84,4 +85,18 @@ const ls = async() => {
     dirArray.sort((a,b) => a.name < b.name);
     filesArray.sort((a,b) => a.name < b.name);
     console.table([...dirArray, ...filesArray])
+}
+
+const cat = async(args) => {
+    if(!args.length) {
+        console.log('File not found');
+    } else {
+        const filePath = args.length===1 ? args[0] : args.join(' ');
+        try{
+            await pipeline(createReadStream(filePath), process.stdout, { end: false });
+        } catch (err) {
+            console.log(err);
+            console.log('File not found');
+        }
+    }
 }
