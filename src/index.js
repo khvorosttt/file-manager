@@ -28,10 +28,17 @@ rl.on('line', (data) => {
     if(data==='.exit') {
         rl.close();
     }
-    currentDir();
-    rl.prompt();
+    else if(data === 'up') {
+        up();
+        currentDir();
+        rl.prompt();
+    }
 });
 
 const currentDir = () => {
     console.log(`You are currently in ${process.cwd()}`);
 };
+
+const up = () => {
+    process.chdir('..');
+}
