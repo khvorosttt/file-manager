@@ -38,6 +38,8 @@ rl.on('line', (data) => {
         cd(args);
         currentDir();
         rl.prompt();
+    } else {
+        ls();
     }
 });
 
@@ -64,3 +66,22 @@ const cd = async (args) => {
         }
     }
 };
+
+const ls = async() => {
+    const dirContent = await fs.readdir(process.cwd());
+    const directoryType = 'directory';
+    const fileType = 'file';
+    const dirArray = [];
+    const filesArray = [];
+    await Promise.all(dirContent.map(async(item) => {
+        const itemInfo = await fs.stat(item);
+        if(itemInfo.isDirectory()) {
+            dirArray.push({Name:item, Type: directoryType});
+        } else {
+            filesArray.push({Name:item, Type: fileType});
+        }
+    }));
+    dirArray.sort((a,b) => a.name < b.name);
+    filesArray.sort((a,b) => a.name < b.name);
+    console.table([...dirArray, ...filesArray])
+}
