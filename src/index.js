@@ -2,7 +2,7 @@ import readline from 'readline';
 import os from 'node:os';
 import fs from 'fs/promises';
 import { pipeline } from 'node:stream/promises';
-import { createReadStream } from 'node:fs';
+import { createReadStream, createWriteStream } from 'node:fs';
 import path from 'node:path';
 
 let username;
@@ -47,6 +47,8 @@ rl.on('line', async(data) => {
         await mkdir(args);
     } else if(operation==='rn'){
         await rn(args);
+    } else if(operation==='cp'){
+        await cp(args);
     }
     currentDir();
     rl.prompt();
@@ -157,6 +159,21 @@ const rn = async(args) => {
         } catch (err) {
             console.log(err);
             console.log('File not rename');
+        }
+    }
+}
+
+const cp = async(args) => {
+    if(args.length<2) {
+        console.err('Invalid input');
+    } else {
+        const pathToFile = path.join(process.cwd(), args[0]);
+        const copyFilePath = path.join(process.cwd(), args[1]);
+        try{
+            await pipeline(createReadStream(pathToFile), createWriteStream(copyFilePath));
+        } catch (err) {
+            console.log(err);
+            console.log('File not copying');
         }
     }
 }
