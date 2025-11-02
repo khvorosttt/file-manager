@@ -1,5 +1,6 @@
 import readline from 'readline';
 import os from 'node:os';
+import fs from 'fs/promises';
 
 let username;
 
@@ -25,11 +26,16 @@ rl.on('close', () => {
 });
 
 rl.on('line', (data) => {
-    if(data==='.exit') {
+    const [operation, ...args] = data.split(' ');
+    if(operation==='.exit') {
         rl.close();
     }
-    else if(data === 'up') {
+    else if(operation === 'up') {
         up();
+        currentDir();
+        rl.prompt();
+    } else if(operation === 'cd') {
+        cd(args);
         currentDir();
         rl.prompt();
     }
@@ -42,3 +48,19 @@ const currentDir = () => {
 const up = () => {
     process.chdir('..');
 }
+
+const cd = async (args) => {
+    if(!args.length) {
+        console.log('Directory not found');
+    } else {
+        const path = args.length===1 ? args[0] : args.join(' ');
+        try{
+            await fs.access(path);
+            process.chdir(path);
+        } catch (err) {
+            console.log('Directory not found');
+            //console.log(err);
+            //throw new Error('Directory not found');
+        }
+    }
+};
